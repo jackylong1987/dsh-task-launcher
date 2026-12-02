@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 — 2026-12-02
+
+- 修「任务」页签**根本不出现**：React 19 的 `createRoot` 只在 `react-dom/client` 上，`react-dom` 主入口
+  没有它；本插件原来从 `react-dom` 取 ⇒ 恒为 `undefined` ⇒ 挂载函数直接 `return`，页签行里什么都不注入，
+  只在控制台留一条 warn。现改为**优先 `react-dom/client`、回退 `react-dom`**；`createPortal` 仍用 `react-dom`。
+- 失败提示写明是「react-dom/client 与 react-dom 都没有 createRoot」，下次同类问题一眼能定位。
+
 ## 0.2.2 — 2026-11-11
 
 - 「待确认清单」那一行不再重复写组名：由「待确认清单 · 0 项」改成「0 项」（分组标题已经写了"待确认清单"），

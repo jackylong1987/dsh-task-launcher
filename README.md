@@ -28,7 +28,10 @@
 用 DOM 注入放进去的，所以本插件沿用同一机制：
 
 - 注入节点 `#dsh-task-launcher-task-tab`，`MutationObserver` 保证被宿主重渲染抹掉后能补回；
-- React 树用 `reactDom.createPortal` 渲染进注入节点（事件照常工作，宿主重渲染抹不掉 React 树）；
+- React 根必须用 **`react-dom/client`** 的 `createRoot`（React 19 的 `react-dom` 主入口只导出
+  `createPortal`/`flushSync`，**没有 `createRoot`**；取错边＝`createRoot` 恒 `undefined` ⇒ 直接不挂载、
+  页面什么都不显示，只在控制台留一条 warn——0.2.3 修的就是这个）；
+- React 树用 `reactDom.createPortal`（来自 `react-dom`）渲染进注入节点（事件照常工作，宿主重渲染抹不掉 React 树）；
 - 外观**不硬凑 padding**：从旁边真实页签读 `fontSize/fontWeight/lineHeight/letterSpacing/fontFamily/color`
   同步过来；垂直位置由 CSS 的 `align-self:flex-start` + `padding:0 0 9px` 保证
   （页签容器是 `display:flex` 且没有 `align-items` ⇒ 默认 `stretch`；不写 `align-self` 会被拉满整行高

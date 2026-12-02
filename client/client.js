@@ -9,6 +9,17 @@ window.__ModuleLoader__.load({
     const primitives = require('@deepseek-ai/dsh-client-ui-primitives')
     // 只用来把菜单/确认框 portal 到宿主 DOM 里（与 ui-jobs / ui-schedule 同一用法）。
     const reactDom = require('react-dom')
+    // ⚠️ createRoot 在 React 19 **只在 `react-dom/client` 上**：`react-dom` 主入口只导出
+    // createPortal / flushSync / preload 这些，**没有 createRoot**。DSH 的共享模块表把两者
+    // 分成 `react-dom` 与 `react-dom/client` 两行（见宿主自身 ui-renderer 的用法）。
+    // 之前这里从 `react-dom` 取 createRoot ⇒ 恒为 undefined ⇒ 挂载直接被 return 掉，
+    // 表现就是「任务」页签怎么都不显示、控制台只有一条 warn。别改回只读 react-dom。
+    let reactDomClient = null
+    try {
+      reactDomClient = require('react-dom/client')
+    } catch (error) {
+      reactDomClient = null
+    }
     Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' })
 
     // ===== dsh-task-launcher：会话头部动作区的「任务」下拉菜单 =====
@@ -1785,9 +1796,13 @@ window.__ModuleLoader__.load({
       let root = null
       try {
         document.body.appendChild(container)
-        root = typeof reactDom.createRoot === 'function' ? reactDom.createRoot(container) : null
+        // 优先 `react-dom/client`；老版本宿主若把 createRoot 挂在 `react-dom` 上也兼容。
+        const createRoot = (reactDomClient !== null && typeof reactDomClient.createRoot === 'function')
+          ? reactDomClient.createRoot
+          : (typeof reactDom.createRoot === 'function' ? reactDom.createRoot : null)
+        root = createRoot === null ? null : createRoot(container)
         if (root === null) {
-          warn('react-dom 无 createRoot，「任务」页签无法挂载')
+          warn('react-dom/client 与 react-dom 都没有 createRoot，「任务」页签无法挂载')
           return () => { container.remove() }
         }
         root.render(reactDom.createPortal(React.createElement(View, { variant: 'tab', t: translator }), node))
