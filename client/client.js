@@ -39,8 +39,8 @@ window.__ModuleLoader__.load({
     // 契约（全是官方扩展点，不碰核心、不碰别的插件）：
     //   · 读任务：`ctx.remote.schedule.list({ sessionId })`（`@deepseek-ai/dsh-schedule` 的远程命名空间）。
     //     ⚠️ 返回也是 **Result 信封** `{ ok: true, value: ScheduleCatalogEntry[] }`。
-    //     ⚠️ 客户端要能 `ctx.remote.schedule.*`，**`exports.inject` 必须含 `'remote.schedule'`**
-    //        （照 `dsh-client-ui-schedule` 的 inject 列表：`remote` + `remote.schedule` 两个都要）。
+    //     ⚠️ 客户端要能 `ctx.remote.schedule.*`，**`exports.inject` 必须含 `'remote:schedule'`**
+    //        （照 `dsh-client-ui-schedule` 的 inject 列表：`remote` + `remote:schedule` 两个都要）。
     //     ⚠️ `dsh.client.inject` 里是否要写 `@deepseek-ai/dsh-schedule`：**不写也能跑**
     //        （该名字在客户端模块图里没有对应行，客户端模块系统对 inject 里认不出的名字是
     //        `graphRows.get(name)` 存在性判断，认不出就忽略；见 ui-schedule 自己的 inject 列表，
@@ -1922,13 +1922,14 @@ window.__ModuleLoader__.load({
 
     exports.apply = apply
     // ⚠️ 插件级 inject 必须把用到的**服务名**列全：`slots`（登记落点）、`remote`（远程调用宿主）、
-    //    `remote.schedule`（`ctx.remote.schedule.list` 的那半边）、`remote.session`
+    //    `remote:schedule`（`ctx.remote.schedule.list` 的那半边）、`remote:session`
     //    （`ctx.remote.session.prompt` 的那半边）、`locale`（字典 + 渲染器的 `t` 席位）。
-    //    漏了 ⇒ 静默不激活（界面表现＝"没这个菜单"）。`remote.schedule` 这个名字与
-    //    `dsh-client-ui-schedule` 的 inject 列表同一口径（它也是 `remote` + `remote.schedule` 都列）。
+    //    漏了 ⇒ 静默不激活（界面表现＝"没这个菜单"）。`remote:schedule` 这个名字与
+    //    `dsh-client-ui-schedule` 的 inject 列表同一口径（它也是 `remote` + `remote:schedule` 都列）。
+    //    2026-12-27：DSH 0.4 关联服务键改用冒号；`ctx.remote.*` 属性访问写法不变。
     // 注意：`sessions` 是**客户端服务名**（`ctx.sessions.list` 的会话目录），不是模块名。
     // 少了它 ⇒ `ctx.sessions` 为 undefined，「投递到」下拉里永远只剩「不绑定」。
-    exports.inject = ['slots', 'sessions', 'remote', 'remote.schedule', 'remote.session', 'locale']
+    exports.inject = ['slots', 'sessions', 'remote', 'remote:schedule', 'remote:session', 'locale']
     // 离线用例的纯函数钩子（宿主不会用到）。
     exports.__test__ = {
       PROMPT_TEXT, NS, MODE, FALLBACK_TIME_ZONE, BUILTIN_ID, ACTIVE,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4 — 2026-12-27
+
+- 兼容 DSH 0.4：客户端注入的关联服务键改为 `remote:schedule`、`remote:session`（原 `remote.schedule` / `remote.session`），避免后续移除旧写法后任务菜单不出现；`ctx.remote.*` 属性访问不变。
+- 更新 `dsh.compatibility.dsh` 为 `>=0.1.7-rc.2 <0.5.0`。
+
 ## 0.2.3 — 2026-12-02
 
 - 修「任务」页签**根本不出现**：React 19 的 `createRoot` 只在 `react-dom/client` 上，`react-dom` 主入口
